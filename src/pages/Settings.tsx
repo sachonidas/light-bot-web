@@ -53,6 +53,8 @@ export default function Settings() {
     setError('');
     try {
       await api.put('/user/profile', form);
+      const { data } = await api.get<Profile>('/user/profile');
+      setProfile(data);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
@@ -157,27 +159,43 @@ export default function Settings() {
           <h2 className="text-base font-semibold text-gray-900">Notificaciones</h2>
           <p className="text-sm text-gray-500">Te avisamos cuando hay una tarifa que te ahorre más de 5€/mes</p>
 
-          {[
-            { key: 'notifEmail', label: 'Email', desc: profile?.email ?? '' },
-            { key: 'notifTelegram', label: 'Telegram', desc: profile?.telegramId ? 'Vinculado' : 'No vinculado' },
-          ].map(({ key, label, desc }) => (
-            <div key={key} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-              <div>
-                <p className="text-sm font-medium text-gray-800">{label}</p>
-                <p className="text-xs text-gray-400">{desc}</p>
-              </div>
-              <button
-                onClick={() => update(key, !form[key as 'notifEmail' | 'notifTelegram'])}
-                className={`relative w-11 h-6 rounded-full transition-colors ${
-                  form[key as 'notifEmail' | 'notifTelegram'] ? 'bg-yellow-400' : 'bg-gray-200'
-                }`}
-              >
-                <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  form[key as 'notifEmail' | 'notifTelegram'] ? 'translate-x-6' : 'translate-x-1'
-                }`} />
-              </button>
+          {/* Email toggle */}
+          <div className="flex items-center justify-between py-2 border-b border-gray-50">
+            <div>
+              <p className="text-sm font-medium text-gray-800">Email</p>
+              <p className="text-xs text-gray-400">{profile?.email}</p>
             </div>
-          ))}
+            <button
+              onClick={() => update('notifEmail', !form.notifEmail)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${form.notifEmail ? 'bg-yellow-400' : 'bg-gray-200'}`}
+            >
+              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.notifEmail ? 'translate-x-6' : 'translate-x-1'}`} />
+            </button>
+          </div>
+
+          {/* Telegram toggle */}
+          <div className="flex items-center justify-between py-2">
+            <div className="flex items-center gap-2">
+              <div>
+                <p className="text-sm font-medium text-gray-800">Telegram</p>
+                {form.notifTelegram && (
+                profile?.telegramId ? (
+                  <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+                    <Check className="w-3 h-3" /> Vinculado
+                  </span>
+                ) : (
+                  <p className="text-xs text-gray-400">No vinculado</p>
+                )
+              )}
+              </div>
+            </div>
+            <button
+              onClick={() => update('notifTelegram', !form.notifTelegram)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${form.notifTelegram ? 'bg-yellow-400' : 'bg-gray-200'}`}
+            >
+              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.notifTelegram ? 'translate-x-6' : 'translate-x-1'}`} />
+            </button>
+          </div>
         </div>
 
         {/* Telegram vinculación */}
@@ -185,7 +203,7 @@ export default function Settings() {
           <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 space-y-3">
             <h2 className="text-base font-semibold text-gray-900">Vincular Telegram</h2>
             <p className="text-sm text-gray-600">
-              Envía este comando a <strong>@LuzBotApp</strong> en Telegram:
+              Envía este comando a <strong>@luz_app_bot</strong> en Telegram:
             </p>
             <div className="bg-white border border-yellow-200 rounded-lg px-4 py-3 font-mono text-sm text-gray-800 select-all">
               /vincular {profile?.telegramToken}
